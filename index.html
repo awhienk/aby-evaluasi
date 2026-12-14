@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#065f46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Evaluasi ABY — Bahasa Arab SMP &amp; SMA</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding-bottom: 4.5rem;
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 0; }
+    }
+    .arabic-accent {
+      font-family: 'Traditional Arabic', 'Amiri', 'Scheherazade New', 'Times New Roman', serif;
+      direction: rtl;
+    }
+    input[type="range"] {
+      accent-color: #059669;
+    }
+    .nav-btn.active {
+      background-color: #059669;
+      color: #ffffff;
+    }
+    .nav-btn:not(.active) {
+      color: #475569;
+    }
+    .nav-btn:not(.active):hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .bottom-nav-btn.active {
+      color: #059669;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .markdown-output h3 { font-weight: 700; font-size: 1rem; margin-top: 1rem; margin-bottom: 0.35rem; color: #064e3b; }
+    .markdown-output h4 { font-weight: 700; font-size: 0.9rem; margin-top: 0.75rem; margin-bottom: 0.25rem; color: #0f172a; }
+    .markdown-output ul { list-style-type: disc; padding-left: 1.25rem; margin: 0.35rem 0; }
+    .markdown-output li { margin-bottom: 0.25rem; }
+    .markdown-output p { margin-bottom: 0.5rem; line-height: 1.6; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+
+  <!-- ==================== MAIN APP SHELL (LANGSUNG TERBUKA UNTUK GURU) ==================== -->
+  <div id="app-shell" class="min-h-screen flex flex-col">
+
+    <!-- PWA Install Banner (auto-shown on beforeinstallprompt) -->
+    <div id="pwa-install-banner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+      <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs sm:text-sm text-amber-950">
+          <i data-lucide="smartphone" class="w-4 h-4 text-amber-700 shrink-0"></i>
+          <span>Install aplikasi <strong>Evaluasi ABY</strong> ke layar utama untuk akses lebih cepat.</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-pwa-install" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Install</button>
+          <button type="button" id="btn-pwa-dismiss" class="p-1 text-amber-700 hover:text-amber-950" aria-label="Tutup banner">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="book-open-check" class="w-5 h-5 text-emerald-200"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-bold truncate">Evaluasi ABY — SMP &amp; SMA</h1>
+              <span id="env-pill" class="hidden sm:inline-block text-[10px] px-2 py-0.5 rounded-full bg-white/15 text-emerald-100 font-semibold">GAS Live</span>
+            </div>
+            <p id="user-greeting" class="text-[11px] text-emerald-100/90 truncate">Mode Input Guru (Tanpa Login)</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-sync-data" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition" title="Sinkronkan Data">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Sinkron</span>
+          </button>
+          <button type="button" id="btn-open-admin-login" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/35 text-amber-100 text-xs font-semibold transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span>Login Admin</span>
+          </button>
+          <button type="button" id="btn-logout" class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/30 text-xs font-semibold transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Keluar Admin</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:block bg-white border-b border-slate-200 text-slate-700">
+        <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-1.5">
+          <button type="button" data-tab="form" class="nav-btn active inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <i data-lucide="clipboard-edit" class="w-4 h-4"></i>
+            <span>Form Evaluasi</span>
+          </button>
+          <button type="button" data-tab="dashboard" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span id="desktop-dash-label">Riwayat Saya</span>
+          </button>
+          <button type="button" data-tab="ai" id="desktop-nav-ai" class="nav-btn hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Analisis AI</span>
+          </button>
+          <button type="button" data-tab="riset" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+            <span>Riset ABY</span>
+          </button>
+          <button type="button" data-tab="settings" id="desktop-nav-settings" class="nav-btn hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold transition ml-auto">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>Pengaturan &amp; API</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-5 flex-1">
+
+      <!-- ==================== TAB 1: FORM EVALUASI ==================== -->
+      <section id="panel-form" class="tab-panel fade-in">
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Input Evaluasi Pembelajaran ABY</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Guru cukup mengisi nama dan hasil evaluasi kelas. Data langsung masuk ke database untuk dianalisis Admin secara otomatis dengan AI.</p>
+          </div>
+          <button type="button" id="btn-reset-form" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            Reset Form
+          </button>
+        </div>
+
+        <form id="evaluation-form" class="space-y-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-4 pb-2 border-b border-slate-100">
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">1</span>
+              <h3 class="font-bold text-slate-900 text-sm">Identitas Pengajar, Jenjang &amp; Kitab ABY</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div>
+                <label for="teacherName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Guru Penginput <span class="text-rose-500">*</span></label>
+                <input type="text" id="teacherName" list="teacher-presets" required placeholder="Ketik nama Anda, mis. Ust. Ahmad Fauzan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <datalist id="teacher-presets">
+                  <option value="Ust. Ahmad Fauzan"></option>
+                  <option value="Ustdz. Rahmawati"></option>
+                  <option value="Ust. Hasan Basri"></option>
+                  <option value="Ustdz. Nurul Huda"></option>
+                </datalist>
+              </div>
+              <div>
+                <label for="evalDate" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Evaluasi <span class="text-rose-500">*</span></label>
+                <input type="date" id="evalDate" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="studentCount" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Siswa Hadir <span class="text-rose-500">*</span></label>
+                <input type="number" id="studentCount" min="1" max="100" value="24" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label for="level" class="block text-xs font-semibold text-slate-700 mb-1">Jenjang <span class="text-rose-500">*</span></label>
+                <select id="level" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="SMP">SMP (Penerapan Penuh)</option>
+                  <option value="SMA">SMA (Penerapan Bertahap)</option>
+                </select>
+              </div>
+              <div>
+                <label for="grade" class="block text-xs font-semibold text-slate-700 mb-1">Kelas <span class="text-rose-500">*</span></label>
+                <select id="grade" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Kelas 7">Kelas 7</option>
+                  <option value="Kelas 8">Kelas 8</option>
+                  <option value="Kelas 9">Kelas 9</option>
+                </select>
+              </div>
+              <div>
+                <label for="phase" class="block text-xs font-semibold text-slate-700 mb-1">Tahap Implementasi</label>
+                <select id="phase" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Reguler (SMP)">Reguler (SMP)</option>
+                  <option value="Adaptasi Awal (Transisi SMA)">Adaptasi Awal (Transisi SMA)</option>
+                  <option value="Penguatan Bertahap (SMA)">Penguatan Bertahap (SMA)</option>
+                </select>
+              </div>
+              <div>
+                <label for="book" class="block text-xs font-semibold text-slate-700 mb-1">Kitab ABY <span class="text-rose-500">*</span></label>
+                <select id="book" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Kitab 1A (Bab 1-8)">Kitab 1A (Bab 1–8)</option>
+                  <option value="Kitab 1B (Bab 9-16)">Kitab 1B (Bab 9–16)</option>
+                  <option value="Kitab 2A">Kitab 2A</option>
+                  <option value="Kitab 2B">Kitab 2B</option>
+                  <option value="Kitab 3A">Kitab 3A</option>
+                  <option value="Kitab 3B">Kitab 3B</option>
+                  <option value="Kitab 4A">Kitab 4A</option>
+                  <option value="Kitab 4B">Kitab 4B</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="wahdah" class="block text-xs font-semibold text-slate-700 mb-1">Bab / Wahdah <span class="text-rose-500">*</span></label>
+                <input type="text" id="wahdah" list="wahdah-presets" required placeholder="Contoh: Bab 3 — As-Sakan" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <datalist id="wahdah-presets">
+                  <option value="Bab 1: At-Tahiyyah wat-Ta'aruf"></option>
+                  <option value="Bab 2: Al-Usrah"></option>
+                  <option value="Bab 3: As-Sakan"></option>
+                  <option value="Bab 4: Al-Hayah al-Yaumiyyah"></option>
+                  <option value="Bab: Ash-Shihhah"></option>
+                  <option value="Bab: Al-'Uthlah"></option>
+                </datalist>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Maharah & 3 Unsur Bahasa -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">2</span>
+                <h3 class="font-bold text-slate-900 text-sm">4 Maharah Utama (Skala 1–5)</h3>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-istima" class="font-semibold">Al-Istima' (Menyimak)</label>
+                  <span id="badge-istima" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">4 · Baik</span>
+                </div>
+                <input type="range" id="score-istima" min="1" max="5" value="4" data-badge="badge-istima" class="score-slider w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-kalam" class="font-semibold">Al-Kalam (Berbicara)</label>
+                  <span id="badge-kalam" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">3 · Cukup</span>
+                </div>
+                <input type="range" id="score-kalam" min="1" max="5" value="3" data-badge="badge-kalam" class="score-slider w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-qiraah" class="font-semibold">Al-Qira'ah (Membaca)</label>
+                  <span id="badge-qiraah" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">4 · Baik</span>
+                </div>
+                <input type="range" id="score-qiraah" min="1" max="5" value="4" data-badge="badge-qiraah" class="score-slider w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-kitabah" class="font-semibold">Al-Kitabah (Menulis)</label>
+                  <span id="badge-kitabah" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">3 · Cukup</span>
+                </div>
+                <input type="range" id="score-kitabah" min="1" max="5" value="3" data-badge="badge-kitabah" class="score-slider w-full cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                <span class="w-6 h-6 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs">3</span>
+                <h3 class="font-bold text-slate-900 text-sm">3 Unsur Bahasa &amp; Kompetensi ABY</h3>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-ashwat" class="font-semibold">Al-Ashwat (Pelafalan)</label>
+                  <span id="badge-ashwat" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">4 · Baik</span>
+                </div>
+                <input type="range" id="score-ashwat" min="1" max="5" value="4" data-badge="badge-ashwat" class="score-slider w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-mufradat" class="font-semibold">Al-Mufradat (Kosakata)</label>
+                  <span id="badge-mufradat" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">3 · Cukup</span>
+                </div>
+                <input type="range" id="score-mufradat" min="1" max="5" value="3" data-badge="badge-mufradat" class="score-slider w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-tarakib" class="font-semibold">At-Tarakib (Struktur Nahwu)</label>
+                  <span id="badge-tarakib" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">3 · Cukup</span>
+                </div>
+                <input type="range" id="score-tarakib" min="1" max="5" value="3" data-badge="badge-tarakib" class="score-slider w-full cursor-pointer" />
+              </div>
+              <div>
+                <div class="flex justify-between text-xs sm:text-sm mb-1">
+                  <label for="score-komunikasi" class="font-semibold">Ittishaliyyah &amp; Tsaqafiyyah</label>
+                  <span id="badge-komunikasi" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">4 · Baik</span>
+                </div>
+                <input type="range" id="score-komunikasi" min="1" max="5" value="4" data-badge="badge-komunikasi" class="score-slider w-full cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Compliance & Qualitative Notes -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">4</span>
+                <h3 class="font-bold text-slate-900 text-sm">Kepatuhan Metodologi ABY</h3>
+              </div>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                <input type="checkbox" id="chk-fushah" checked class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
+                <span><strong>Bahasa Arab Fushah</strong> — Minim terjemahan bahasa ibu di kelas.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                <input type="checkbox" id="chk-audio" checked class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
+                <span><strong>Audio Penutur Asli</strong> — Memutar rekaman resmi ABY pada sesi istima'.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                <input type="checkbox" id="chk-tahap" checked class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
+                <span><strong>7 Tahap ABY</strong> — Pembukaan, apersepsi, konsep, latihan, evaluasi.</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-xs sm:text-sm">
+                <input type="checkbox" id="chk-ikhtibar" class="mt-0.5 w-4 h-4 rounded text-emerald-600" />
+                <span><strong>Ikhtibar Berkala</strong> — Evaluasi unit/jilid sesuai panduan kitab.</span>
+              </label>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+              <div class="flex items-center gap-2 pb-2 border-b border-slate-100">
+                <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xs">5</span>
+                <h3 class="font-bold text-slate-900 text-sm">Kendala &amp; Catatan Guru (Bahan Analisis AI)</h3>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <label class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-200 text-xs cursor-pointer has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900">
+                  <input type="checkbox" value="Kesenjangan dasar siswa baru" class="challenge-chk sr-only" />Kesenjangan dasar siswa
+                </label>
+                <label class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-200 text-xs cursor-pointer has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900">
+                  <input type="checkbox" value="Kesulitan mufradat" class="challenge-chk sr-only" />Kesulitan mufradat
+                </label>
+                <label class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-200 text-xs cursor-pointer has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900">
+                  <input type="checkbox" value="Siswa gugup berbicara (kalam)" class="challenge-chk sr-only" />Siswa gugup berbicara
+                </label>
+                <label class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-200 text-xs cursor-pointer has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900">
+                  <input type="checkbox" value="Kendala audio/media" class="challenge-chk sr-only" />Kendala audio/media
+                </label>
+                <label class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-200 text-xs cursor-pointer has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900">
+                  <input type="checkbox" value="Jam pelajaran terbatas" class="challenge-chk sr-only" />Jam pelajaran terbatas
+                </label>
+                <label class="inline-flex items-center px-2.5 py-1 rounded-full border border-slate-200 text-xs cursor-pointer has-[:checked]:bg-amber-100 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900">
+                  <input type="checkbox" value="Transisi materi SMP ke SMA" class="challenge-chk sr-only" />Transisi SMP ke SMA
+                </label>
+              </div>
+              <div>
+                <label for="teacherNotes" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Kualitatif <span class="text-rose-500">*</span></label>
+                <textarea id="teacherNotes" rows="3" required placeholder="Tulis temuan kelas secara konkret agar analisis AI semakin tajam..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+              </div>
+              <div>
+                <label for="actionPlan" class="block text-xs font-semibold text-slate-700 mb-1">Rencana Tindak Lanjut</label>
+                <input type="text" id="actionPlan" placeholder="Contoh: Drilling hiwar berpasangan 10 menit di awal sesi" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" id="btn-submit-eval" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Simpan Evaluasi</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 2: DASHBOARD (RIWAYAT SAYA / SEMUA GURU UNTUK ADMIN) ==================== -->
+      <section id="panel-dashboard" class="tab-panel hidden fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 id="dashboard-heading" class="text-lg sm:text-xl font-bold text-slate-900">Riwayat Evaluasi Anda</h2>
+            <p id="dashboard-scope-note" class="text-xs sm:text-sm text-slate-600">Menampilkan laporan evaluasi yang baru Anda kirim dari perangkat ini. Untuk melihat gabungan semua guru, silakan Login Admin.</p>
+          </div>
+          <div id="admin-export-bar" class="hidden flex flex-wrap gap-2">
+            <button type="button" id="btn-export-csv-dash" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-teal-600"></i>
+              CSV
+            </button>
+            <button type="button" id="btn-export-json-dash" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="file-json" class="w-3.5 h-3.5 text-emerald-600"></i>
+              JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div id="dashboard-filters" class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center gap-2.5">
+          <select id="filter-level" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium bg-white">
+            <option value="ALL">Semua Jenjang</option>
+            <option value="SMP">Khusus SMP</option>
+            <option value="SMA">Khusus SMA</option>
+          </select>
+          <select id="filter-teacher" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium bg-white">
+            <option value="ALL">Semua Guru</option>
+          </select>
+          <select id="filter-book" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium bg-white">
+            <option value="ALL">Semua Kitab ABY</option>
+          </select>
+          <button type="button" id="btn-reset-filters" class="ml-auto text-xs font-semibold text-emerald-700 hover:underline">Reset Filter</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Total Laporan</p>
+            <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+            <p id="kpi-split" class="text-[11px] text-slate-500 mt-0.5">SMP: 0 · SMA: 0</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Guru Aktif</p>
+            <p id="kpi-teachers" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
+            <p id="kpi-students" class="text-[11px] text-slate-500 mt-0.5">0 siswa</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Indeks 4 Maharah</p>
+            <p id="kpi-maharah" class="text-2xl font-bold text-teal-700 mt-1">0/100</p>
+            <p id="kpi-weakest" class="text-[11px] text-amber-700 mt-0.5">Terendah: -</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="text-xs text-slate-500 font-medium">Kepatuhan ABY</p>
+            <p id="kpi-compliance" class="text-2xl font-bold text-slate-900 mt-1">0%</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">Fushah · Audio · Tahap</p>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-2">Profil 4 Maharah &amp; Unsur Bahasa (SMP vs SMA)</h3>
+            <div class="relative h-72">
+              <canvas id="radarChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-2">Progres Rata-rata per Kelas (0–100)</h3>
+            <div class="relative h-72">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm">Daftar Laporan Evaluasi</h3>
+            <span id="table-count-label" class="text-xs text-slate-500">0 entri</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Guru &amp; Tanggal</th>
+                  <th class="px-4 py-2.5 font-semibold">Jenjang</th>
+                  <th class="px-4 py-2.5 font-semibold">Kitab &amp; Wahdah</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Skor</th>
+                  <th class="px-4 py-2.5 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="eval-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ANALISIS GEMINI AI (ADMIN) ==================== -->
+      <section id="panel-ai" class="tab-panel hidden fade-in space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Analisis Otomatis Berbasis AI</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Jalankan analisis lintas guru secara otomatis dari server dan simpan hasilnya ke Sheet <code class="text-xs bg-slate-100 px-1 rounded">AI_Reports</code>.</p>
+          </div>
+          <button type="button" id="btn-copy-prompt" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700">
+            <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Salin Prompt Mentah</span>
+          </button>
+        </div>
+
+        <div class="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 p-4 sm:p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="ai-focus-select" class="block text-xs font-semibold text-emerald-950 mb-1">Fokus Analisis AI</label>
+              <select id="ai-focus-select" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium">
+                <option value="komprehensif">Analisis Komprehensif Multi-Guru</option>
+                <option value="transisi_sma">Kesiapan Transisi SMP → SMA</option>
+                <option value="per_maharah">Intervensi Pedagogis per Maharah</option>
+                <option value="laporan_pimpinan">Ringkasan Eksekutif Pimpinan</option>
+              </select>
+            </div>
+            <div>
+              <label for="ai-level-select" class="block text-xs font-semibold text-emerald-950 mb-1">Cakupan Jenjang</label>
+              <select id="ai-level-select" class="w-full rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium">
+                <option value="ALL">Semua Jenjang (SMP &amp; SMA)</option>
+                <option value="SMP">Khusus SMP</option>
+                <option value="SMA">Khusus SMA (Bertahap)</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <button type="button" id="btn-run-gemini" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="btn-run-gemini-label">Jalankan Analisis AI</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Hasil Analisis AI Terbaru</h3>
+              <p id="ai-result-meta" class="text-xs text-slate-500">Belum ada analisis yang dijalankan pada sesi ini.</p>
+            </div>
+            <button type="button" id="btn-copy-ai-result" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">Salin Hasil</button>
+          </div>
+          <div id="ai-result-body" class="markdown-output text-sm text-slate-700">
+            <p class="text-slate-500 italic">Klik tombol <strong>Jalankan Analisis AI</strong> di atas untuk menghasilkan diagnosis otomatis dari seluruh data guru yang masuk.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="font-bold text-slate-900 text-sm mb-3">Riwayat Analisis Tersimpan (Sheet AI_Reports)</h3>
+          <div id="ai-history-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: RISET ABY ==================== -->
+      <section id="panel-riset" class="tab-panel hidden fade-in space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Referensi Metodologi: ABY vs Durusul Lughah</h2>
+          <p class="text-xs sm:text-sm text-slate-600">Panduan singkat untuk menyamakan standar evaluasi antar-guru SMP dan transisi SMA.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="font-bold text-emerald-800 text-sm mb-1">Al-Kifayah al-Lughawiyyah</p>
+            <p class="text-xs text-slate-600 leading-relaxed">4 maharah (<em>istima', kalam, qira'ah, kitabah</em>) + 3 unsur bahasa (<em>ashwat, mufradat, tarakib</em>) berbasis bahasa Arab <em>fushah</em> baku.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="font-bold text-teal-800 text-sm mb-1">Al-Kifayah al-Ittishaliyyah</p>
+            <p class="text-xs text-slate-600 leading-relaxed">Pendekatan komunikatif-tematik dan metode langsung (minim terjemah bahasa ibu) untuk melatih komunikasi aktif.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <p class="font-bold text-amber-800 text-sm mb-1">Al-Kifayah ats-Tsaqafiyyah</p>
+            <p class="text-xs text-slate-600 leading-relaxed">4 jilid (8 buku: 1A–4B) lengkap dengan <em>Kitab al-Mu'allim</em>, audio penutur asli, dan wawasan budaya Arab-Islam.</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-sm">Perbandingan ABY vs Durusul Lughah</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Aspek</th>
+                  <th class="px-4 py-2.5 font-semibold text-emerald-800 bg-emerald-50/60">ABY (Arabic for All)</th>
+                  <th class="px-4 py-2.5 font-semibold">Durusul Lughah (Madinah)</th>
+                  <th class="px-4 py-2.5 font-semibold">Durusul Lughah (Gontor)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-2.5 font-semibold">Pendekatan</td>
+                  <td class="px-4 py-2.5 bg-emerald-50/30">Komunikatif-tematik &amp; langsung</td>
+                  <td class="px-4 py-2.5">Struktural-gramatikal bertahap</td>
+                  <td class="px-4 py-2.5">Metode langsung (<em>direct method</em>)</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-semibold">Fokus Maharah</td>
+                  <td class="px-4 py-2.5 bg-emerald-50/30">4 maharah seimbang, kuat di audio &amp; hiwar</td>
+                  <td class="px-4 py-2.5">Kuat di qira'ah, kitabah, &amp; nahwu-sharf</td>
+                  <td class="px-4 py-2.5">Kuat di qira'ah, kitabah, muhadatsah, tamrinat</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2.5 font-semibold">Posisi di SMP–SMA</td>
+                  <td class="px-4 py-2.5 bg-emerald-50/30">Fondasi SMP (1A–2A) &amp; bertahap SMA (2B–3B)</td>
+                  <td class="px-4 py-2.5">Sangat baik sebagai pengayaan kaidah SMA</td>
+                  <td class="px-4 py-2.5">Optimal jika ditopang <em>bi'ah lughawiyyah</em> asrama</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: PENGATURAN ADMIN & GEMINI API ==================== -->
+      <section id="panel-settings" class="tab-panel hidden fade-in space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">Pengaturan Admin, API AI &amp; Akun</h2>
+          <p class="text-xs sm:text-sm text-slate-600">API Key disimpan aman di <code class="text-xs bg-slate-100 px-1 rounded">ScriptProperties</code> Google Apps Script (server-side).</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Gemini API Config -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <h3 class="font-bold text-slate-900 text-sm">Konfigurasi API AI</h3>
+              <span id="api-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Belum Dicek</span>
+            </div>
+            <form id="gemini-settings-form" class="space-y-3">
+              <div>
+                <label for="gemini-api-key" class="block text-xs font-semibold text-slate-700 mb-1">API Key AI</label>
+                <input type="password" id="gemini-api-key" placeholder="Masukkan API Key..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+                <p class="text-[11px] text-slate-500 mt-1">Kosongkan jika hanya ingin mengubah model tanpa menimpa API Key yang sudah tersimpan.</p>
+              </div>
+              <div>
+                <label for="gemini-model" class="block text-xs font-semibold text-slate-700 mb-1">Mode Model AI</label>
+                <select id="gemini-model" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                  <option value="gemini-2.5-flash">Mode Cepat &amp; Hemat (Rekomendasi)</option>
+                  <option value="gemini-2.5-pro">Mode Analisis Mendalam</option>
+                  <option value="gemini-2.0-flash">Mode Alternatif Stabil</option>
+                </select>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">
+                Simpan Konfigurasi API AI
+              </button>
+            </form>
+          </div>
+
+          <!-- Add Admin Account -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div class="border-b border-slate-100 pb-2">
+              <h3 class="font-bold text-slate-900 text-sm">Tambah Akun Admin / Koordinator</h3>
+            </div>
+            <form id="add-user-form" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="new-fullname" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                  <input type="text" id="new-fullname" required placeholder="Koordinator Bahasa Arab" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="new-username" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+                  <input type="text" id="new-username" required placeholder="koordinator_aby" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="new-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                  <input type="text" id="new-password" required placeholder="aby2026" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                </div>
+                <div>
+                  <label for="new-jenjang" class="block text-xs font-semibold text-slate-700 mb-1">Cakupan Jenjang</label>
+                  <select id="new-jenjang" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white">
+                    <option value="SMP-SMA">SMP-SMA</option>
+                    <option value="SMP">SMP</option>
+                    <option value="SMA">SMA</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold transition">
+                Tambah Akun Admin
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- User List -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-sm">Daftar Akun Admin / Koordinator</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Nama &amp; Username</th>
+                  <th class="px-4 py-2.5 font-semibold">Role</th>
+                  <th class="px-4 py-2.5 font-semibold">Jenjang</th>
+                  <th class="px-4 py-2.5 font-semibold">Status</th>
+                  <th class="px-4 py-2.5 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 shadow-lg">
+      <div id="mobile-nav-grid" class="grid grid-cols-3 text-[10px] font-semibold text-slate-500">
+        <button type="button" data-tab="form" class="bottom-nav-btn active flex flex-col items-center justify-center py-2 gap-0.5">
+          <i data-lucide="clipboard-edit" class="w-4 h-4"></i>
+          <span>Form</span>
+        </button>
+        <button type="button" data-tab="dashboard" class="bottom-nav-btn flex flex-col items-center justify-center py-2 gap-0.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span id="mobile-dash-label">Riwayat</span>
+        </button>
+        <button type="button" data-tab="ai" id="mobile-nav-ai" class="bottom-nav-btn hidden flex flex-col items-center justify-center py-2 gap-0.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Analisis AI</span>
+        </button>
+        <button type="button" data-tab="riset" class="bottom-nav-btn flex flex-col items-center justify-center py-2 gap-0.5">
+          <i data-lucide="scale" class="w-4 h-4"></i>
+          <span>Riset</span>
+        </button>
+        <button type="button" data-tab="settings" id="mobile-nav-settings" class="bottom-nav-btn hidden flex flex-col items-center justify-center py-2 gap-0.5">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span>Admin</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Admin Login Modal (Tanpa Tombol Cepat) -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden fade-in">
+      <div class="bg-gradient-to-r from-emerald-800 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Login Admin Kurikulum</h3>
+          <p class="text-[11px] text-emerald-100">Akses Dashboard Semua Guru &amp; Analisis AI</p>
+        </div>
+        <button type="button" id="btn-close-login-modal" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="login-form" class="p-5 space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
+          <input type="text" id="login-username" required autocomplete="username" placeholder="Masukkan username admin" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div id="login-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+        <button type="submit" id="btn-login-submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk sebagai Admin</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto shadow-xl border border-slate-200 p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-sm">Detail Laporan Evaluasi</h3>
+        <button type="button" id="btn-close-detail" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="detail-modal-body" class="py-4 space-y-3 text-xs sm:text-sm"></div>
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button type="button" id="btn-close-detail-footer" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-5">
+      <h3 id="confirm-title" class="font-bold text-slate-900 text-sm">Konfirmasi</h3>
+      <p id="confirm-message" class="text-xs sm:text-sm text-slate-600 mt-2"></p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" id="btn-confirm-cancel" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Batal</button>
+        <button type="button" id="btn-confirm-ok" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 md:bottom-5 right-4 z-50 hidden items-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg max-w-xs sm:max-w-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+    <span id="toast-message">Berhasil</span>
+  </div>
+
+  <script>
+    // KONFIGURASI APLIKASI
+    // false = Live Mode (Google Apps Script / Vercel -> GAS Web App API)
+    const IS_PREVIEW = false;
+    const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzATrec6EgKwamfO2YU5T9xmDaQrANUaiK2VxH6B2n1yt2bTYGCl7lAEyVBI_34FgCU/exec';
+
+    (function () {
+      const LOCAL_MY_SUBMISSIONS_KEY = 'aby_my_local_submissions_v1';
+      const LOCAL_TEACHER_NAME_KEY = 'aby_last_teacher_name_v1';
+      const LOCAL_GAS_URL_KEY = 'aby_gas_api_url_v1';
+
+      const SCORE_LABELS = {
+        1: { text: '1 · Perlu Bimbingan', cls: 'bg-rose-100 text-rose-800' },
+        2: { text: '2 · Kurang', cls: 'bg-orange-100 text-orange-800' },
+        3: { text: '3 · Cukup', cls: 'bg-amber-100 text-amber-800' },
+        4: { text: '4 · Baik', cls: 'bg-emerald-100 text-emerald-800' },
+        5: { text: '5 · Sangat Mahir', cls: 'bg-teal-100 text-teal-900' }
+      };
+
+      const GRADE_OPTIONS = {
+        SMP: ['Kelas 7', 'Kelas 8', 'Kelas 9'],
+        SMA: ['Kelas 10', 'Kelas 11', 'Kelas 12']
+      };
+
+      const DUMMY_USERS = [
+        { user_id: 'USR-001', username: 'admin', password: 'edudigital', nama_lengkap: 'Koordinator Kurikulum Bahasa Arab', role: 'admin', jenjang_ampu: 'SMP-SMA', status: 'aktif' }
+      ];
+
+      const DUMMY_EVALUATIONS = [
+        {
+          eval_id: 'EV-20261208-01', tanggal: '2026-12-08', username_guru: 'ust_ahmad_fauzan', nama_guru: 'Ust. Ahmad Fauzan',
+          jenjang: 'SMP', kelas: 'Kelas 7', tahap_implementasi: 'Reguler (SMP)', kitab_aby: 'Kitab 1A (Bab 1-8)',
+          wahdah: "Bab 1: At-Tahiyyah wat-Ta'aruf", jumlah_siswa: 28,
+          skor_istima: 4, skor_kalam: 3, skor_qiraah: 4, skor_kitabah: 3,
+          skor_ashwat: 4, skor_mufradat: 4, skor_tarakib: 3, skor_komunikasi_budaya: 4,
+          indeks_4_maharah: 70, kepatuhan_fushah: true, kepatuhan_audio: true, kepatuhan_7tahap: true, kepatuhan_ikhtibar: false, kepatuhan_pct: 75,
+          kendala: ['Kesenjangan dasar siswa baru', 'Siswa gugup berbicara (kalam)'],
+          catatan_guru: 'Santri baru belum semuanya punya dasar Arab sehingga masih ragu saat praktik hiwar, tetapi respons terhadap audio penutur asli sangat baik.',
+          rencana_tindak_lanjut: 'Pasangkan siswa pemula dengan siswa yang sudah mahir saat latihan hiwar.'
+        },
+        {
+          eval_id: 'EV-20261210-02', tanggal: '2026-12-10', username_guru: 'ustdz_rahmawati', nama_guru: 'Ustdz. Rahmawati',
+          jenjang: 'SMP', kelas: 'Kelas 8', tahap_implementasi: 'Reguler (SMP)', kitab_aby: 'Kitab 1B (Bab 9-16)',
+          wahdah: 'Bab 10: Ash-Shihhah', jumlah_siswa: 26,
+          skor_istima: 4, skor_kalam: 4, skor_qiraah: 4, skor_kitabah: 4,
+          skor_ashwat: 4, skor_mufradat: 4, skor_tarakib: 3, skor_komunikasi_budaya: 4,
+          indeks_4_maharah: 80, kepatuhan_fushah: true, kepatuhan_audio: true, kepatuhan_7tahap: true, kepatuhan_ikhtibar: true, kepatuhan_pct: 100,
+          kendala: ['Kesulitan mufradat'],
+          catatan_guru: 'Instruksi fushah berjalan lancar. Nilai ikhtibar meningkat di istima dan kalam, perlu latihan tambahan mudzakkar-muannats.',
+          rencana_tindak_lanjut: 'Siapkan flashcard mufradat tematik sebelum sesi qiraah.'
+        },
+        {
+          eval_id: 'EV-20261212-03', tanggal: '2026-12-12', username_guru: 'ustdz_nurul_huda', nama_guru: 'Ustdz. Nurul Huda',
+          jenjang: 'SMA', kelas: 'Kelas 10', tahap_implementasi: 'Adaptasi Awal (Transisi SMA)', kitab_aby: 'Kitab 2A',
+          wahdah: 'Bab 1: Al-Inayah bish-Shihhah', jumlah_siswa: 24,
+          skor_istima: 3, skor_kalam: 3, skor_qiraah: 4, skor_kitabah: 3,
+          skor_ashwat: 4, skor_mufradat: 3, skor_tarakib: 3, skor_komunikasi_budaya: 4,
+          indeks_4_maharah: 65, kepatuhan_fushah: true, kepatuhan_audio: false, kepatuhan_7tahap: true, kepatuhan_ikhtibar: false, kepatuhan_pct: 50,
+          kendala: ['Kesenjangan dasar siswa baru', 'Transisi materi SMP ke SMA', 'Kendala audio/media'],
+          catatan_guru: 'Siswa pindahan SMA dari luar belum terbiasa metode langsung ABY. Speaker ruang kelas sempat bermasalah.',
+          rencana_tindak_lanjut: 'Adakan kelas matrikulasi Kitab 1B untuk siswa baru SMA.'
+        },
+        {
+          eval_id: 'EV-20261213-04', tanggal: '2026-12-13', username_guru: 'ust_ahmad_fauzan', nama_guru: 'Ust. Ahmad Fauzan',
+          jenjang: 'SMA', kelas: 'Kelas 11', tahap_implementasi: 'Penguatan Bertahap (SMA)', kitab_aby: 'Kitab 2B',
+          wahdah: 'Bab 10: At-Taqaddum al-Ilmi', jumlah_siswa: 22,
+          skor_istima: 4, skor_kalam: 3, skor_qiraah: 4, skor_kitabah: 3,
+          skor_ashwat: 4, skor_mufradat: 3, skor_tarakib: 3, skor_komunikasi_budaya: 4,
+          indeks_4_maharah: 70, kepatuhan_fushah: true, kepatuhan_audio: true, kepatuhan_7tahap: true, kepatuhan_ikhtibar: true, kepatuhan_pct: 100,
+          kendala: ['Transisi materi SMP ke SMA', 'Jam pelajaran terbatas'],
+          catatan_guru: 'Teks qiraah Kitab 2B lebih panjang dan analitis. Siswa SMA membutuhkan penguatan tarakib nahwiyyah agar paham struktur tanpa terjemah kata per kata.',
+          rencana_tindak_lanjut: 'Sisipkan 10 menit ringkasan pola nahwu fungsional di akhir sesi qiraah.'
+        }
+      ];
+
+      let state = {
+        adminUser: null,
+        allEvaluations: [],
+        myLocalSubmissions: [],
+        users: [],
+        aiReports: [],
+        geminiConfig: { hasApiKey: false, model: 'gemini-2.5-flash' },
+        filters: { level: 'ALL', teacher: 'ALL', book: 'ALL' },
+        lastAiMarkdown: ''
+      };
+
+      let radarChart = null;
+      let barChart = null;
+      let deferredInstallPrompt = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      function isGasIframe() {
+        return typeof google !== 'undefined' && google.script && google.script.run;
+      }
+
+      function getGasApiUrl() {
+        try {
+          const override = localStorage.getItem(LOCAL_GAS_URL_KEY);
+          if (override && override.indexOf('https://script.google.com/') === 0) {
+            return override.trim();
+          }
+        } catch (err) {}
+        if (GAS_WEBAPP_URL && GAS_WEBAPP_URL !== '__GAS_WEBAPP_URL__' && GAS_WEBAPP_URL.indexOf('https://') === 0) {
+          return GAS_WEBAPP_URL;
+        }
+        return '';
+      }
+
+      // ==================== PWA SETUP ====================
+      function initPwa() {
+        try {
+          const svgIcon = encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+              '<rect width="512" height="512" rx="112" fill="#065f46"/>' +
+              '<text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-size="220" font-family="serif" font-weight="bold">ع</text>' +
+            '</svg>'
+          );
+          const iconUri = 'data:image/svg+xml;charset=utf-8,' + svgIcon;
+          const manifestObj = {
+            name: 'Evaluasi Bahasa Arab — Metode ABY',
+            short_name: 'Evaluasi ABY',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#f8fafc',
+            theme_color: '#065f46',
+            icons: [
+              { src: iconUri, sizes: '192x192', type: 'image/svg+xml' },
+              { src: iconUri, sizes: '512x512', type: 'image/svg+xml' }
+            ]
+          };
+          const manifestLink = document.getElementById('pwa-manifest');
+          if (manifestLink) {
+            manifestLink.setAttribute('href', 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj)));
+          }
+
+          if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+            const swCode =
+              "self.addEventListener('install',e=>{self.skipWaiting();});" +
+              "self.addEventListener('activate',e=>{e.waitUntil(clients.claim());});" +
+              "self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).catch(()=>new Response('Anda sedang offline. Sambungkan internet untuk sinkronisasi ke Google Sheets.',{headers:{'Content-Type':'text/plain; charset=utf-8'}})));});";
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(function () {});
+          }
+        } catch (err) {}
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const banner = document.getElementById('pwa-install-banner');
+          if (banner) banner.classList.remove('hidden');
+        });
+      }
+
+      // ==================== LOCAL STORAGE HELPERS ====================
+      function loadLocalTeacherData() {
+        try {
+          const raw = localStorage.getItem(LOCAL_MY_SUBMISSIONS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) state.myLocalSubmissions = parsed;
+          }
+          const savedName = localStorage.getItem(LOCAL_TEACHER_NAME_KEY);
+          if (savedName) document.getElementById('teacherName').value = savedName;
+        } catch (err) {}
+      }
+
+      function saveLocalTeacherData(record) {
+        try {
+          state.myLocalSubmissions.unshift(record);
+          localStorage.setItem(LOCAL_MY_SUBMISSIONS_KEY, JSON.stringify(state.myLocalSubmissions.slice(0, 50)));
+          if (record.nama_guru) {
+            localStorage.setItem(LOCAL_TEACHER_NAME_KEY, record.nama_guru);
+          }
+        } catch (err) {}
+      }
+
+      function loadPreviewStorage() {
+        try {
+          const raw = localStorage.getItem('aby_gas_preview_v2');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.allEvaluations = Array.isArray(parsed.allEvaluations) ? parsed.allEvaluations : DUMMY_EVALUATIONS.slice();
+            state.users = Array.isArray(parsed.users) ? parsed.users : DUMMY_USERS.slice();
+            state.aiReports = Array.isArray(parsed.aiReports) ? parsed.aiReports : [];
+            state.geminiConfig = parsed.geminiConfig || { hasApiKey: false, model: 'gemini-2.5-flash' };
+            return;
+          }
+        } catch (err) {}
+        state.allEvaluations = JSON.parse(JSON.stringify(DUMMY_EVALUATIONS));
+        state.users = JSON.parse(JSON.stringify(DUMMY_USERS));
+        state.aiReports = [];
+      }
+
+      function savePreviewStorage() {
+        try {
+          localStorage.setItem('aby_gas_preview_v2', JSON.stringify({
+            allEvaluations: state.allEvaluations,
+            users: state.users,
+            aiReports: state.aiReports,
+            geminiConfig: state.geminiConfig
+          }));
+        } catch (err) {}
+      }
+
+      // ==================== GAS BRIDGE (HTML SERVICE + REST API) ====================
+      function callBackend(fnName, args, onSuccess, onError) {
+        if (!IS_PREVIEW && isGasIframe()) {
+          let runner = google.script.run
+            .withSuccessHandler(function (res) { onSuccess(res); })
+            .withFailureHandler(function (err) {
+              const msg = (err && err.message) ? err.message : String(err || 'Terjadi kesalahan server GAS.');
+              if (onError) onError(msg);
+              else showToast(msg);
+            });
+          runner[fnName].apply(runner, args || []);
+          return;
+        }
+
+        const apiUrl = getGasApiUrl();
+        if (!IS_PREVIEW && apiUrl) {
+          fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: fnName, args: args || [] })
+          })
+            .then(function (resp) {
+              if (!resp.ok) throw new Error('HTTP ' + resp.status + ' dari server Google Apps Script.');
+              return resp.json();
+            })
+            .then(function (data) {
+              onSuccess(data);
+            })
+            .catch(function (err) {
+              const msg = (err && err.message) ? err.message : 'Gagal terhubung ke Google Apps Script.';
+              if (onError) onError(msg);
+              else showToast(msg);
+            });
+          return;
+        }
+
+        setTimeout(function () {
+          try {
+            onSuccess(runPreviewMock(fnName, args || []));
+          } catch (err) {
+            if (onError) onError(err.message);
+            else showToast(err.message);
+          }
+        }, 160);
+      }
+
+      function runPreviewMock(fnName, args) {
+        if (fnName === 'loginUser') {
+          const u = String(args[0] || '').trim().toLowerCase();
+          const p = String(args[1] || '').trim();
+          const found = state.users.find(function (usr) {
+            return usr.username.toLowerCase() === u && usr.password === p && usr.status === 'aktif' && usr.role === 'admin';
+          });
+          if (!found) return { success: false, message: 'Username atau password Admin tidak sesuai.' };
+          return {
+            success: true,
+            user: { user_id: found.user_id, username: found.username, nama_lengkap: found.nama_lengkap, role: found.role, jenjang_ampu: found.jenjang_ampu }
+          };
+        }
+        if (fnName === 'getDashboardData') {
+          const role = args[1];
+          if (role !== 'admin') return { success: true, evaluations: [] };
+          return { success: true, evaluations: state.allEvaluations };
+        }
+        if (fnName === 'submitEvaluation') {
+          const payload = args[0];
+          const rec = Object.assign({}, payload, {
+            eval_id: 'EV-' + Date.now(),
+            indeks_4_maharah: Math.round(((payload.skor_istima + payload.skor_kalam + payload.skor_qiraah + payload.skor_kitabah) / 4) * 20),
+            kepatuhan_pct: Math.round(([payload.kepatuhan_fushah, payload.kepatuhan_audio, payload.kepatuhan_7tahap, payload.kepatuhan_ikhtibar].filter(Boolean).length / 4) * 100)
+          });
+          state.allEvaluations.unshift(rec);
+          savePreviewStorage();
+          return { success: true, record: rec };
+        }
+        if (fnName === 'deleteEvaluation') {
+          const evalId = args[0];
+          state.allEvaluations = state.allEvaluations.filter(function (e) { return e.eval_id !== evalId; });
+          savePreviewStorage();
+          return { success: true };
+        }
+        if (fnName === 'getUsers') {
+          return {
+            success: true,
+            users: state.users.map(function (u) {
+              return { user_id: u.user_id, username: u.username, nama_lengkap: u.nama_lengkap, role: u.role, jenjang_ampu: u.jenjang_ampu, status: u.status };
+            })
+          };
+        }
+        if (fnName === 'createUser') {
+          const u = args[0];
+          if (state.users.some(function (x) { return x.username.toLowerCase() === u.username.toLowerCase(); })) {
+            return { success: false, message: 'Username sudah terdaftar.' };
+          }
+          state.users.push({
+            user_id: 'USR-' + Date.now(),
+            username: u.username.trim(),
+            password: u.password.trim(),
+            nama_lengkap: u.nama_lengkap.trim(),
+            role: 'admin',
+            jenjang_ampu: u.jenjang_ampu,
+            status: 'aktif'
+          });
+          savePreviewStorage();
+          return { success: true };
+        }
+        if (fnName === 'toggleUserStatus') {
+          const uid = args[0];
+          const target = state.users.find(function (u) { return u.user_id === uid; });
+          if (target) target.status = target.status === 'aktif' ? 'nonaktif' : 'aktif';
+          savePreviewStorage();
+          return { success: true };
+        }
+        if (fnName === 'getGeminiSettings') {
+          return { success: true, hasApiKey: state.geminiConfig.hasApiKey, model: state.geminiConfig.model };
+        }
+        if (fnName === 'saveGeminiSettings') {
+          const key = args[0];
+          const model = args[1];
+          if (key) state.geminiConfig.hasApiKey = true;
+          if (model) state.geminiConfig.model = model;
+          savePreviewStorage();
+          return { success: true, hasApiKey: state.geminiConfig.hasApiKey, model: state.geminiConfig.model };
+        }
+        if (fnName === 'getAiReports') {
+          return { success: true, reports: state.aiReports };
+        }
+        if (fnName === 'runGeminiAnalysis') {
+          const focus = args[0];
+          const levelFilter = args[1];
+          const requestedBy = args[2];
+          const filtered = state.allEvaluations.filter(function (r) {
+            return levelFilter === 'ALL' || r.jenjang === levelFilter;
+          });
+          if (!filtered.length) {
+            return { success: false, message: 'Belum ada data evaluasi pada cakupan jenjang tersebut.' };
+          }
+          const md = buildPreviewAiReport(filtered, focus, levelFilter);
+          const rep = {
+            report_id: 'AI-' + Date.now(),
+            tanggal_analisis: new Date().toISOString().slice(0, 16).replace('T', ' '),
+            dibuat_oleh: requestedBy,
+            fokus_analisis: focus,
+            filter_jenjang: levelFilter,
+            jumlah_data: filtered.length,
+            model_gemini: state.geminiConfig.model + ' (Simulasi Preview)',
+            hasil_analisis_markdown: md
+          };
+          state.aiReports.unshift(rep);
+          savePreviewStorage();
+          return { success: true, report: rep };
+        }
+        return { success: false, message: 'Fungsi tidak ditemukan.' };
+      }
+
+      function buildPreviewAiReport(list, focus, levelFilter) {
+        const avg = function (fn) { return list.reduce(function (a, b) { return a + fn(b); }, 0) / list.length; };
+        const smp = list.filter(function (r) { return r.jenjang === 'SMP'; });
+        const sma = list.filter(function (r) { return r.jenjang === 'SMA'; });
+        const smpAvg = smp.length ? Math.round(smp.reduce(function (a, b) { return a + b.indeks_4_maharah; }, 0) / smp.length) : null;
+        const smaAvg = sma.length ? Math.round(sma.reduce(function (a, b) { return a + b.indeks_4_maharah; }, 0) / sma.length) : null;
+        const mList = [
+          { n: "Al-Istima'", v: avg(function (r) { return r.skor_istima; }) },
+          { n: 'Al-Kalam', v: avg(function (r) { return r.skor_kalam; }) },
+          { n: "Al-Qira'ah", v: avg(function (r) { return r.skor_qiraah; }) },
+          { n: 'Al-Kitabah', v: avg(function (r) { return r.skor_kitabah; }) }
+        ].sort(function (a, b) { return a.v - b.v; });
+
+        const chMap = {};
+        list.forEach(function (r) { (r.kendala || []).forEach(function (c) { chMap[c] = (chMap[c] || 0) + 1; }); });
+        const topCh = Object.keys(chMap).sort(function (a, b) { return chMap[b] - chMap[a]; });
+
+        return '### Ringkasan Eksekutif Evaluasi ABY (' + focus.replace('_', ' ').toUpperCase() + ' · ' + levelFilter + ')\n' +
+          'Berdasarkan **' + list.length + ' laporan guru**, rata-rata indeks 4 maharah berada di **' + Math.round(avg(function (r) { return r.indeks_4_maharah; })) + '/100** dengan kepatuhan metodologi ABY **' + Math.round(avg(function (r) { return r.kepatuhan_pct; })) + '%**.\n\n' +
+          '### Pemetaan Kekuatan & Prioritas Perbaikan\n' +
+          '- **Maharah Terkuat:** ' + mList[3].n + ' (' + mList[3].v.toFixed(2) + '/5)\n' +
+          '- **Maharah Prioritas:** ' + mList[0].n + ' (' + mList[0].v.toFixed(2) + '/5) diikuti ' + mList[1].n + ' (' + mList[1].v.toFixed(2) + '/5)\n' +
+          '- **Perbandingan SMP vs SMA:** ' + (smpAvg !== null ? 'SMP ' + smpAvg + '/100' : 'SMP belum ada') + ' | ' + (smaAvg !== null ? 'SMA ' + smaAvg + '/100' : 'SMA belum ada') + '\n' +
+          '- **Kendala Dominan:** ' + (topCh.length ? topCh.slice(0, 3).join(', ') : 'Tidak ada kendala signifikan') + '\n\n' +
+          '### Rekomendasi Aksi Pedagogis (30 Hari)\n' +
+          '- **Matrikulasi Siswa Baru (SMP Kelas 7 & SMA Kelas 10):** Lakukan pemetaan awal agar siswa yang belum terbiasa metode langsung ABY mendapat penguatan *mufradat* dan *hiwar* Kitab 1A/1B.\n' +
+          '- **Penguatan ' + mList[0].n + ':** Terapkan *drilling* berpasangan 10 menit di awal pertemuan tanpa menerjemah kata per kata.\n' +
+          '- **Transisi SMA:** Pada Kitab 2B ke atas, sisipkan ringkasan pola *tarakib nahwiyyah* fungsional di akhir sesi *qira\'ah* agar siswa SMA siap memahami teks panjang.';
+      }
+
+      // ==================== UI HELPERS ====================
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function renderMarkdownLite(md) {
+        const lines = String(md || '').split('\n');
+        let html = '';
+        let inList = false;
+        lines.forEach(function (raw) {
+          const line = raw.trim();
+          if (!line) { if (inList) { html += '</ul>'; inList = false; } return; }
+          const formatted = escapeHtml(line)
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>');
+          if (line.indexOf('### ') === 0) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<h3>' + formatted.slice(4) + '</h3>';
+          } else if (line.indexOf('## ') === 0) {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<h3>' + formatted.slice(3) + '</h3>';
+          } else if (line.indexOf('- ') === 0 || line.indexOf('* ') === 0) {
+            if (!inList) { html += '<ul>'; inList = true; }
+            html += '<li>' + formatted.slice(2) + '</li>';
+          } else {
+            if (inList) { html += '</ul>'; inList = false; }
+            html += '<p>' + formatted + '</p>';
+          }
+        });
+        if (inList) html += '</ul>';
+        return html;
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        toast.classList.remove('hidden');
+        toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+        }, 3200);
+      }
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { showToast(successMsg); }).catch(function () { fallbackCopy(text, successMsg); });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(successMsg); } catch (err) { showToast('Gagal menyalin otomatis.'); }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // ==================== MODE & ROLE STATE ====================
+      function applyRoleUi() {
+        const isAdmin = Boolean(state.adminUser);
+        const envLabel = IS_PREVIEW
+          ? 'Preview Mode'
+          : (isGasIframe() ? 'GAS Live' : (getGasApiUrl() ? 'Vercel → GAS Live' : 'Offline Mock'));
+        document.getElementById('env-pill').textContent = envLabel;
+        document.getElementById('user-greeting').textContent = isAdmin
+          ? state.adminUser.nama_lengkap + ' · Admin Kurikulum'
+          : 'Mode Input Guru (Tanpa Login)';
+
+        document.getElementById('btn-open-admin-login').classList.toggle('hidden', isAdmin);
+        document.getElementById('btn-logout').classList.toggle('hidden', !isAdmin);
+        document.getElementById('btn-sync-data').classList.toggle('hidden', !isAdmin);
+
+        document.getElementById('desktop-nav-ai').classList.toggle('hidden', !isAdmin);
+        document.getElementById('desktop-nav-settings').classList.toggle('hidden', !isAdmin);
+        document.getElementById('mobile-nav-ai').classList.toggle('hidden', !isAdmin);
+        document.getElementById('mobile-nav-settings').classList.toggle('hidden', !isAdmin);
+
+        const mobileGrid = document.getElementById('mobile-nav-grid');
+        mobileGrid.className = isAdmin
+          ? 'grid grid-cols-5 text-[10px] font-semibold text-slate-500'
+          : 'grid grid-cols-3 text-[10px] font-semibold text-slate-500';
+
+        document.getElementById('desktop-dash-label').textContent = isAdmin ? 'Dashboard Semua Guru' : 'Riwayat Saya';
+        document.getElementById('mobile-dash-label').textContent = isAdmin ? 'Dashboard' : 'Riwayat';
+        document.getElementById('dashboard-heading').textContent = isAdmin ? 'Dashboard Evaluasi Semua Guru (SMP & SMA)' : 'Riwayat Evaluasi Anda (Perangkat Ini)';
+        document.getElementById('dashboard-scope-note').textContent = isAdmin
+          ? 'Mode Admin: menampilkan seluruh input lintas guru dari Google Sheets.'
+          : 'Menampilkan laporan evaluasi yang Anda kirim dari perangkat ini. Login Admin untuk melihat rekap semua guru.';
+
+        document.getElementById('admin-export-bar').classList.toggle('hidden', !isAdmin);
+        document.getElementById('filter-teacher').classList.toggle('hidden', !isAdmin);
+
+        renderDashboard();
+      }
+
+      function syncAdminData() {
+        if (!state.adminUser) return;
+        callBackend('getDashboardData', [state.adminUser.username, 'admin'], function (res) {
+          if (res && res.success) {
+            state.allEvaluations = res.evaluations || [];
+            renderDashboard();
+          }
+        });
+        callBackend('getAiReports', [], function (res) {
+          if (res && res.success) {
+            state.aiReports = res.reports || [];
+            renderAiHistory();
+          }
+        });
+        callBackend('getUsers', ['admin'], function (res) {
+          if (res && res.success) {
+            if (!IS_PREVIEW) state.users = res.users || [];
+            renderUsersTable(res.users || []);
+          }
+        });
+        callBackend('getGeminiSettings', ['admin'], function (res) {
+          if (res && res.success) {
+            state.geminiConfig = { hasApiKey: !!res.hasApiKey, model: res.model || 'gemini-2.5-flash' };
+            renderGeminiSettings();
+          }
+        });
+      }
+
+      // ==================== FORM & DASHBOARD ====================
+      function syncGradeOptions() {
+        const levelVal = document.getElementById('level').value;
+        const gradeSel = document.getElementById('grade');
+        const phaseSel = document.getElementById('phase');
+        const opts = GRADE_OPTIONS[levelVal] || GRADE_OPTIONS.SMP;
+        gradeSel.innerHTML = opts.map(function (g) { return '<option value="' + g + '">' + g + '</option>'; }).join('');
+        phaseSel.value = levelVal === 'SMP' ? 'Reguler (SMP)' : 'Adaptasi Awal (Transisi SMA)';
+      }
+
+      function updateSliderBadge(slider) {
+        const info = SCORE_LABELS[Number(slider.value)] || SCORE_LABELS[3];
+        const badge = document.getElementById(slider.getAttribute('data-badge'));
+        badge.textContent = info.text;
+        badge.className = 'text-xs font-bold px-2 py-0.5 rounded-full ' + info.cls;
+      }
+
+      function resetFormFields() {
+        const prevTeacher = document.getElementById('teacherName').value;
+        document.getElementById('evaluation-form').reset();
+        document.getElementById('evalDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('studentCount').value = 24;
+        document.getElementById('teacherName').value = prevTeacher;
+        syncGradeOptions();
+        document.querySelectorAll('.score-slider').forEach(updateSliderBadge);
+      }
+
+      function getActiveDataset() {
+        return state.adminUser ? state.allEvaluations : state.myLocalSubmissions;
+      }
+
+      function getFilteredEvaluations() {
+        const source = getActiveDataset();
+        return source.filter(function (r) {
+          if (state.filters.level !== 'ALL' && r.jenjang !== state.filters.level) return false;
+          if (state.adminUser && state.filters.teacher !== 'ALL' && r.nama_guru !== state.filters.teacher) return false;
+          if (state.filters.book !== 'ALL' && r.kitab_aby !== state.filters.book) return false;
+          return true;
+        });
+      }
+
+      function avgBy(list, fn) {
+        if (!list.length) return 0;
+        return list.reduce(function (acc, item) { return acc + fn(item); }, 0) / list.length;
+      }
+
+      function renderDashboard() {
+        const source = getActiveDataset();
+        const teachers = Array.from(new Set(source.map(function (r) { return r.nama_guru; }))).sort();
+        const books = Array.from(new Set(source.map(function (r) { return r.kitab_aby; }))).sort();
+
+        const tSel = document.getElementById('filter-teacher');
+        const prevT = state.filters.teacher;
+        tSel.innerHTML = '<option value="ALL">Semua Guru</option>' + teachers.map(function (t) {
+          return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
+        }).join('');
+        tSel.value = teachers.includes(prevT) ? prevT : 'ALL';
+        state.filters.teacher = tSel.value;
+
+        const bSel = document.getElementById('filter-book');
+        const prevB = state.filters.book;
+        bSel.innerHTML = '<option value="ALL">Semua Kitab ABY</option>' + books.map(function (b) {
+          return '<option value="' + escapeHtml(b) + '">' + escapeHtml(b) + '</option>';
+        }).join('');
+        bSel.value = books.includes(prevB) ? prevB : 'ALL';
+        state.filters.book = bSel.value;
+
+        const list = getFilteredEvaluations();
+        const total = list.length;
+        const smp = list.filter(function (r) { return r.jenjang === 'SMP'; }).length;
+        const sma = list.filter(function (r) { return r.jenjang === 'SMA'; }).length;
+        const uniqueTeachers = new Set(list.map(function (r) { return r.nama_guru; })).size;
+        const totalStudents = list.reduce(function (a, r) { return a + (Number(r.jumlah_siswa) || 0); }, 0);
+        const avgMaharah = total ? Math.round(avgBy(list, function (r) { return Number(r.indeks_4_maharah) || 0; })) : 0;
+        const avgComp = total ? Math.round(avgBy(list, function (r) { return Number(r.kepatuhan_pct) || 0; })) : 0;
+
+        let weakest = '-';
+        if (total) {
+          const arr = [
+            { n: "Istima'", v: avgBy(list, function (r) { return Number(r.skor_istima); }) },
+            { n: 'Kalam', v: avgBy(list, function (r) { return Number(r.skor_kalam); }) },
+            { n: "Qira'ah", v: avgBy(list, function (r) { return Number(r.skor_qiraah); }) },
+            { n: 'Kitabah', v: avgBy(list, function (r) { return Number(r.skor_kitabah); }) }
+          ].sort(function (a, b) { return a.v - b.v; });
+          weakest = arr[0].n + ' (' + arr[0].v.toFixed(1) + '/5)';
+        }
+
+        document.getElementById('kpi-total').textContent = String(total);
+        document.getElementById('kpi-split').textContent = 'SMP: ' + smp + ' · SMA: ' + sma;
+        document.getElementById('kpi-teachers').textContent = String(uniqueTeachers);
+        document.getElementById('kpi-students').textContent = totalStudents + ' siswa';
+        document.getElementById('kpi-maharah').textContent = avgMaharah + '/100';
+        document.getElementById('kpi-weakest').textContent = 'Terendah: ' + weakest;
+        document.getElementById('kpi-compliance').textContent = avgComp + '%';
+        document.getElementById('table-count-label').textContent = total + ' entri';
+
+        const tbody = document.getElementById('eval-table-body');
+        if (!total) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">' +
+            (state.adminUser ? 'Belum ada laporan evaluasi pada filter ini.' : 'Belum ada evaluasi yang Anda kirim dari perangkat ini. Silakan isi tab <strong>Form Evaluasi</strong>.') +
+            '</td></tr>';
+        } else {
+          const isAdmin = Boolean(state.adminUser);
+          tbody.innerHTML = list.map(function (r) {
+            const badge = r.jenjang === 'SMP' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800';
+            return '<tr class="hover:bg-slate-50">' +
+              '<td class="px-4 py-2.5"><div class="font-semibold text-slate-900">' + escapeHtml(r.nama_guru) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(r.tanggal) + ' · ' + r.jumlah_siswa + ' siswa</div></td>' +
+              '<td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ' + badge + '">' + escapeHtml(r.jenjang) + ' ' + escapeHtml(r.kelas) + '</span></td>' +
+              '<td class="px-4 py-2.5"><div class="font-medium">' + escapeHtml(r.kitab_aby) + '</div><div class="text-[11px] text-slate-500">' + escapeHtml(r.wahdah) + '</div></td>' +
+              '<td class="px-4 py-2.5 text-center font-bold text-teal-800">' + r.indeks_4_maharah + '<span class="text-[11px] font-normal text-slate-400">/100</span></td>' +
+              '<td class="px-4 py-2.5 text-right whitespace-nowrap">' +
+                '<button type="button" data-action="detail" data-id="' + escapeHtml(r.eval_id) + '" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold mr-1">Detail</button>' +
+                (isAdmin ? '<button type="button" data-action="delete" data-id="' + escapeHtml(r.eval_id) + '" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Hapus</button>' : '') +
+              '</td>' +
+            '</tr>';
+          }).join('');
+        }
+
+        renderCharts(list);
+      }
+
+      function renderCharts(list) {
+        if (typeof Chart === 'undefined') return;
+        const labels = ["Istima'", 'Kalam', "Qira'ah", 'Kitabah', 'Ashwat', 'Mufradat', 'Tarakib', 'Komunikasi'];
+        const keys = ['skor_istima', 'skor_kalam', 'skor_qiraah', 'skor_kitabah', 'skor_ashwat', 'skor_mufradat', 'skor_tarakib', 'skor_komunikasi_budaya'];
+        const smpList = list.filter(function (r) { return r.jenjang === 'SMP'; });
+        const smaList = list.filter(function (r) { return r.jenjang === 'SMA'; });
+
+        const datasets = [];
+        if (smpList.length) {
+          datasets.push({
+            label: 'SMP',
+            data: keys.map(function (k) { return Number(avgBy(smpList, function (r) { return Number(r[k]); }).toFixed(2)); }),
+            backgroundColor: 'rgba(5,150,105,0.2)', borderColor: '#059669', borderWidth: 2
+          });
+        }
+        if (smaList.length) {
+          datasets.push({
+            label: 'SMA Bertahap',
+            data: keys.map(function (k) { return Number(avgBy(smaList, function (r) { return Number(r[k]); }).toFixed(2)); }),
+            backgroundColor: 'rgba(217,119,6,0.18)', borderColor: '#d97706', borderWidth: 2
+          });
+        }
+        if (!datasets.length) {
+          datasets.push({ label: 'Belum ada data', data: keys.map(function () { return 0; }), backgroundColor: 'rgba(148,163,184,0.2)', borderColor: '#94a3b8' });
+        }
+
+        const rCtx = document.getElementById('radarChart').getContext('2d');
+        if (radarChart) radarChart.destroy();
+        radarChart = new Chart(rCtx, {
+          type: 'radar',
+          data: { labels: labels, datasets: datasets },
+          options: { responsive: true, maintainAspectRatio: false, scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } }, plugins: { legend: { position: 'bottom' } } }
+        });
+
+        const grades = ['Kelas 7', 'Kelas 8', 'Kelas 9', 'Kelas 10', 'Kelas 11', 'Kelas 12'];
+        const bLabels = [];
+        const bVals = [];
+        const bColors = [];
+        grades.forEach(function (g) {
+          const sub = list.filter(function (r) { return r.kelas === g; });
+          if (sub.length) {
+            bLabels.push(g);
+            bVals.push(Math.round(avgBy(sub, function (r) { return Number(r.indeks_4_maharah); })));
+            bColors.push(['Kelas 7', 'Kelas 8', 'Kelas 9'].indexOf(g) !== -1 ? '#059669' : '#d97706');
+          }
+        });
+
+        const bCtx = document.getElementById('barChart').getContext('2d');
+        if (barChart) barChart.destroy();
+        barChart = new Chart(bCtx, {
+          type: 'bar',
+          data: {
+            labels: bLabels.length ? bLabels : ['Belum ada data'],
+            datasets: [{ label: 'Indeks 4 Maharah', data: bVals.length ? bVals : [0], backgroundColor: bColors.length ? bColors : ['#cbd5e1'], borderRadius: 8 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+        });
+      }
+
+      // ==================== AI & SETTINGS (ADMIN ONLY) ====================
+      function renderAiHistory() {
+        const container = document.getElementById('ai-history-list');
+        if (!state.aiReports.length) {
+          container.innerHTML = '<p class="text-xs text-slate-500">Belum ada riwayat analisis AI yang tersimpan.</p>';
+          return;
+        }
+        container.innerHTML = state.aiReports.map(function (rep, idx) {
+          return '<div class="p-3 rounded-xl border border-slate-200 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">' +
+            '<div>' +
+              '<p class="text-xs sm:text-sm font-bold text-slate-900">' + escapeHtml(rep.fokus_analisis.toUpperCase()) + ' · Jenjang ' + escapeHtml(rep.filter_jenjang) + '</p>' +
+              '<p class="text-[11px] text-slate-500">' + escapeHtml(rep.tanggal_analisis) + ' · ' + escapeHtml(rep.dibuat_oleh) + ' · ' + rep.jumlah_data + ' data</p>' +
+            '</div>' +
+            '<button type="button" data-ai-idx="' + idx + '" class="btn-open-ai-rep self-start sm:self-auto px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">Tampilkan</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function showAiReport(rep) {
+        state.lastAiMarkdown = rep.hasil_analisis_markdown || '';
+        document.getElementById('ai-result-meta').textContent =
+          rep.tanggal_analisis + ' · ' + rep.dibuat_oleh + ' · ' + rep.jumlah_data + ' laporan';
+        document.getElementById('ai-result-body').innerHTML = renderMarkdownLite(state.lastAiMarkdown);
+      }
+
+      function buildRawPrompt() {
+        const focus = document.getElementById('ai-focus-select').value;
+        const level = document.getElementById('ai-level-select').value;
+        const list = state.allEvaluations.filter(function (r) { return level === 'ALL' || r.jenjang === level; });
+        const lines = [
+          'Analisis Evaluasi Pembelajaran Bahasa Arab Metode Al-\'Arabiyyah Baina Yadaik (ABY)',
+          'Fokus: ' + focus + ' | Cakupan Jenjang: ' + level + ' | Jumlah Data: ' + list.length,
+          ''
+        ];
+        list.forEach(function (r, i) {
+          lines.push((i + 1) + '. [' + r.tanggal + '] ' + r.nama_guru + ' | ' + r.jenjang + ' ' + r.kelas + ' (' + r.kitab_aby + ' - ' + r.wahdah + ')');
+          lines.push('   Skor: Istima=' + r.skor_istima + ', Kalam=' + r.skor_kalam + ', Qiraah=' + r.skor_qiraah + ', Kitabah=' + r.skor_kitabah + ', Tarakib=' + r.skor_tarakib + ' | Kepatuhan=' + r.kepatuhan_pct + '%');
+          lines.push('   Kendala: ' + ((r.kendala || []).join(', ') || '-') + ' | Catatan: ' + r.catatan_guru);
+        });
+        return lines.join('\n');
+      }
+
+      function renderGeminiSettings() {
+        const badge = document.getElementById('api-status-badge');
+        if (state.geminiConfig.hasApiKey) {
+          badge.textContent = 'API Key Tersimpan';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = 'Belum Diatur';
+          badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        }
+        document.getElementById('gemini-model').value = state.geminiConfig.model || 'gemini-2.5-flash';
+      }
+
+      function renderUsersTable(users) {
+        const tbody = document.getElementById('users-table-body');
+        if (!users.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Belum ada akun.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = users.map(function (u) {
+          const stCls = u.status === 'aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600';
+          return '<tr>' +
+            '<td class="px-4 py-2.5"><div class="font-semibold text-slate-900">' + escapeHtml(u.nama_lengkap) + '</div><div class="text-[11px] text-slate-500">@' + escapeHtml(u.username) + '</div></td>' +
+            '<td class="px-4 py-2.5 uppercase text-xs font-semibold">' + escapeHtml(u.role) + '</td>' +
+            '<td class="px-4 py-2.5 text-xs">' + escapeHtml(u.jenjang_ampu) + '</td>' +
+            '<td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ' + stCls + '">' + escapeHtml(u.status) + '</span></td>' +
+            '<td class="px-4 py-2.5 text-right">' +
+              (u.username !== 'admin' ? '<button type="button" data-toggle-uid="' + escapeHtml(u.user_id) + '" class="btn-toggle-user px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">' + (u.status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan') + '</button>' : '<span class="text-[11px] text-slate-400">Utama</span>') +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      // ==================== MODALS & TABS ====================
+      function switchTab(tabName) {
+        if ((tabName === 'ai' || tabName === 'settings') && !state.adminUser) {
+          openAdminLoginModal();
+          return;
+        }
+        document.querySelectorAll('.tab-panel').forEach(function (p) {
+          p.classList.toggle('hidden', p.id !== 'panel-' + tabName);
+        });
+        document.querySelectorAll('.nav-btn, .bottom-nav-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        if (tabName === 'dashboard') renderDashboard();
+        if (tabName === 'ai') renderAiHistory();
+      }
+
+      function openAdminLoginModal() {
+        document.getElementById('login-error').classList.add('hidden');
+        document.getElementById('login-password').value = '';
+        const m = document.getElementById('admin-login-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        setTimeout(function () { document.getElementById('login-username').focus(); }, 50);
+      }
+
+      function closeAdminLoginModal() {
+        const m = document.getElementById('admin-login-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function openDetailModal(evalId) {
+        const r = getActiveDataset().find(function (x) { return x.eval_id === evalId; });
+        if (!r) return;
+        document.getElementById('detail-modal-body').innerHTML =
+          '<div class="flex items-center justify-between"><span class="font-bold text-slate-900">' + escapeHtml(r.nama_guru) + '</span><span class="text-xs text-slate-500">' + escapeHtml(r.tanggal) + '</span></div>' +
+          '<p class="text-xs text-slate-600">' + escapeHtml(r.jenjang) + ' ' + escapeHtml(r.kelas) + ' · ' + escapeHtml(r.tahap_implementasi) + ' · ' + escapeHtml(r.kitab_aby) + ' (' + escapeHtml(r.wahdah) + ')</p>' +
+          '<div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">' +
+            '<div>Istima\': <strong>' + r.skor_istima + '/5</strong></div><div>Kalam: <strong>' + r.skor_kalam + '/5</strong></div>' +
+            '<div>Qira\'ah: <strong>' + r.skor_qiraah + '/5</strong></div><div>Kitabah: <strong>' + r.skor_kitabah + '/5</strong></div>' +
+            '<div>Ashwat: <strong>' + r.skor_ashwat + '/5</strong></div><div>Mufradat: <strong>' + r.skor_mufradat + '/5</strong></div>' +
+            '<div>Tarakib: <strong>' + r.skor_tarakib + '/5</strong></div><div>Komunikasi: <strong>' + r.skor_komunikasi_budaya + '/5</strong></div>' +
+          '</div>' +
+          '<div><p class="text-[11px] font-bold uppercase text-slate-500">Kendala</p><p>' + escapeHtml((r.kendala || []).join(', ') || '-') + '</p></div>' +
+          '<div><p class="text-[11px] font-bold uppercase text-slate-500">Catatan Guru</p><p>' + escapeHtml(r.catatan_guru) + '</p></div>' +
+          (r.rencana_tindak_lanjut ? '<div><p class="text-[11px] font-bold uppercase text-slate-500">Rencana Tindak Lanjut</p><p class="text-emerald-800">' + escapeHtml(r.rencana_tindak_lanjut) + '</p></div>' : '');
+        const m = document.getElementById('detail-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeDetailModal() {
+        const m = document.getElementById('detail-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function openConfirm(title, message, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onOk;
+        const m = document.getElementById('confirm-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const m = document.getElementById('confirm-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      // ==================== INIT ====================
+      document.addEventListener('DOMContentLoaded', function () {
+        initPwa();
+        if (IS_PREVIEW || (!isGasIframe() && !getGasApiUrl())) loadPreviewStorage();
+        loadLocalTeacherData();
+
+        document.getElementById('evalDate').value = new Date().toISOString().slice(0, 10);
+        syncGradeOptions();
+        document.querySelectorAll('.score-slider').forEach(function (sl) {
+          updateSliderBadge(sl);
+          sl.addEventListener('input', function () { updateSliderBadge(sl); });
+        });
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+
+        applyRoleUi();
+
+        // Admin Login Modal
+        document.getElementById('btn-open-admin-login').addEventListener('click', openAdminLoginModal);
+        document.getElementById('btn-close-login-modal').addEventListener('click', closeAdminLoginModal);
+        document.getElementById('admin-login-modal').addEventListener('click', function (e) {
+          if (e.target === this) closeAdminLoginModal();
+        });
+
+        document.getElementById('login-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const u = document.getElementById('login-username').value.trim();
+          const p = document.getElementById('login-password').value.trim();
+          const errBox = document.getElementById('login-error');
+          errBox.classList.add('hidden');
+          const btn = document.getElementById('btn-login-submit');
+          btn.disabled = true;
+          callBackend('loginUser', [u, p], function (res) {
+            btn.disabled = false;
+            if (res && res.success && res.user && res.user.role === 'admin') {
+              state.adminUser = res.user;
+              closeAdminLoginModal();
+              applyRoleUi();
+              syncAdminData();
+              switchTab('dashboard');
+              showToast('Masuk sebagai Admin: ' + res.user.nama_lengkap);
+            } else {
+              errBox.textContent = (res && res.message) ? res.message : 'Login Admin gagal.';
+              errBox.classList.remove('hidden');
+            }
+          }, function (errMsg) {
+            btn.disabled = false;
+            errBox.textContent = errMsg;
+            errBox.classList.remove('hidden');
+          });
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', function () {
+          state.adminUser = null;
+          applyRoleUi();
+          switchTab('form');
+          showToast('Keluar dari mode Admin.');
+        });
+
+        document.getElementById('btn-sync-data').addEventListener('click', function () {
+          syncAdminData();
+          showToast('Data disinkronkan.');
+        });
+
+        // Navigation
+        document.querySelectorAll('.nav-btn, .bottom-nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+        });
+
+        // PWA Install Banner
+        document.getElementById('btn-pwa-install').addEventListener('click', function () {
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            deferredInstallPrompt.userChoice.then(function () {
+              deferredInstallPrompt = null;
+              document.getElementById('pwa-install-banner').classList.add('hidden');
+            });
+          }
+        });
+        document.getElementById('btn-pwa-dismiss').addEventListener('click', function () {
+          document.getElementById('pwa-install-banner').classList.add('hidden');
+        });
+
+        // Form events
+        document.getElementById('level').addEventListener('change', syncGradeOptions);
+        document.getElementById('btn-reset-form').addEventListener('click', function () {
+          resetFormFields();
+          showToast('Form direset.');
+        });
+        document.getElementById('evaluation-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const teacherName = document.getElementById('teacherName').value.trim();
+          if (!teacherName) { showToast('Mohon isi Nama Guru Penginput.'); return; }
+          const slug = teacherName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'guru';
+          const kendala = [];
+          document.querySelectorAll('.challenge-chk:checked').forEach(function (c) { kendala.push(c.value); });
+
+          const payload = {
+            tanggal: document.getElementById('evalDate').value,
+            username_guru: state.adminUser ? state.adminUser.username : slug,
+            nama_guru: teacherName,
+            jenjang: document.getElementById('level').value,
+            kelas: document.getElementById('grade').value,
+            tahap_implementasi: document.getElementById('phase').value,
+            kitab_aby: document.getElementById('book').value,
+            wahdah: document.getElementById('wahdah').value.trim(),
+            jumlah_siswa: Math.max(1, parseInt(document.getElementById('studentCount').value, 10) || 1),
+            skor_istima: Number(document.getElementById('score-istima').value),
+            skor_kalam: Number(document.getElementById('score-kalam').value),
+            skor_qiraah: Number(document.getElementById('score-qiraah').value),
+            skor_kitabah: Number(document.getElementById('score-kitabah').value),
+            skor_ashwat: Number(document.getElementById('score-ashwat').value),
+            skor_mufradat: Number(document.getElementById('score-mufradat').value),
+            skor_tarakib: Number(document.getElementById('score-tarakib').value),
+            skor_komunikasi_budaya: Number(document.getElementById('score-komunikasi').value),
+            kepatuhan_fushah: document.getElementById('chk-fushah').checked,
+            kepatuhan_audio: document.getElementById('chk-audio').checked,
+            kepatuhan_7tahap: document.getElementById('chk-tahap').checked,
+            kepatuhan_ikhtibar: document.getElementById('chk-ikhtibar').checked,
+            kendala: kendala,
+            catatan_guru: document.getElementById('teacherNotes').value.trim(),
+            rencana_tindak_lanjut: document.getElementById('actionPlan').value.trim()
+          };
+          const btn = document.getElementById('btn-submit-eval');
+          btn.disabled = true;
+          callBackend('submitEvaluation', [payload], function (res) {
+            btn.disabled = false;
+            if (res && res.success && res.record) {
+              saveLocalTeacherData(res.record);
+              if (state.adminUser) state.allEvaluations.unshift(res.record);
+              resetFormFields();
+              renderDashboard();
+              showToast('Evaluasi dari ' + res.record.nama_guru + ' berhasil disimpan!');
+              switchTab('dashboard');
+            } else {
+              showToast((res && res.message) || 'Gagal menyimpan evaluasi.');
+            }
+          }, function (errMsg) {
+            btn.disabled = false;
+            showToast(errMsg);
+          });
+        });
+
+        // Dashboard filters & exports
+        document.getElementById('filter-level').addEventListener('change', function (e) { state.filters.level = e.target.value; renderDashboard(); });
+        document.getElementById('filter-teacher').addEventListener('change', function (e) { state.filters.teacher = e.target.value; renderDashboard(); });
+        document.getElementById('filter-book').addEventListener('change', function (e) { state.filters.book = e.target.value; renderDashboard(); });
+        document.getElementById('btn-reset-filters').addEventListener('click', function () {
+          state.filters = { level: 'ALL', teacher: 'ALL', book: 'ALL' };
+          document.getElementById('filter-level').value = 'ALL';
+          document.getElementById('filter-teacher').value = 'ALL';
+          document.getElementById('filter-book').value = 'ALL';
+          renderDashboard();
+        });
+
+        document.getElementById('btn-export-json-dash').addEventListener('click', function () {
+          downloadFile(JSON.stringify({ exportedAt: new Date().toISOString(), evaluations: getFilteredEvaluations() }, null, 2), 'evaluasi_aby_gas.json', 'application/json');
+          showToast('JSON berhasil diunduh.');
+        });
+        document.getElementById('btn-export-csv-dash').addEventListener('click', function () {
+          const list = getFilteredEvaluations();
+          const headers = ['ID', 'Tanggal', 'Guru', 'Jenjang', 'Kelas', 'Kitab', 'Wahdah', 'Siswa', 'Istima', 'Kalam', 'Qiraah', 'Kitabah', 'Indeks', 'KepatuhanPct', 'Kendala', 'Catatan'];
+          const rows = list.map(function (r) {
+            return [r.eval_id, r.tanggal, r.nama_guru, r.jenjang, r.kelas, r.kitab_aby, r.wahdah, r.jumlah_siswa, r.skor_istima, r.skor_kalam, r.skor_qiraah, r.skor_kitabah, r.indeks_4_maharah, r.kepatuhan_pct, (r.kendala || []).join('; '), r.catatan_guru]
+              .map(function (v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; }).join(',');
+          });
+          downloadFile([headers.join(',')].concat(rows).join('\n'), 'evaluasi_aby_gas.csv', 'text/csv;charset=utf-8;');
+          showToast('CSV berhasil diunduh.');
+        });
+
+        document.getElementById('eval-table-body').addEventListener('click', function (e) {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const act = btn.getAttribute('data-action');
+          const id = btn.getAttribute('data-id');
+          if (act === 'detail') {
+            openDetailModal(id);
+          } else if (act === 'delete' && state.adminUser) {
+            openConfirm('Hapus Laporan?', 'Data evaluasi akan dihapus dari database Google Sheets.', function () {
+              callBackend('deleteEvaluation', [id, 'admin'], function (res) {
+                if (res && res.success) {
+                  state.allEvaluations = state.allEvaluations.filter(function (x) { return x.eval_id !== id; });
+                  renderDashboard();
+                  showToast('Laporan dihapus.');
+                }
+              });
+            });
+          }
+        });
+
+        // AI Events
+        document.getElementById('btn-run-gemini').addEventListener('click', function () {
+          if (!state.adminUser) return;
+          const focus = document.getElementById('ai-focus-select').value;
+          const level = document.getElementById('ai-level-select').value;
+          const btn = document.getElementById('btn-run-gemini');
+          const lbl = document.getElementById('btn-run-gemini-label');
+          btn.disabled = true;
+          lbl.textContent = 'Sedang menganalisis dengan AI...';
+          callBackend('runGeminiAnalysis', [focus, level, state.adminUser.nama_lengkap, 'admin'], function (res) {
+            btn.disabled = false;
+            lbl.textContent = 'Jalankan Analisis AI';
+            if (res && res.success && res.report) {
+              if (!IS_PREVIEW) state.aiReports.unshift(res.report);
+              showAiReport(res.report);
+              renderAiHistory();
+              showToast('Analisis AI selesai & tersimpan!');
+            } else {
+              showToast((res && res.message) || 'Analisis AI gagal.');
+            }
+          }, function (errMsg) {
+            btn.disabled = false;
+            lbl.textContent = 'Jalankan Analisis AI';
+            showToast(errMsg);
+          });
+        });
+
+        document.getElementById('btn-copy-prompt').addEventListener('click', function () {
+          copyText(buildRawPrompt(), 'Prompt mentah berhasil disalin!');
+        });
+        document.getElementById('btn-copy-ai-result').addEventListener('click', function () {
+          if (!state.lastAiMarkdown) { showToast('Belum ada hasil analisis untuk disalin.'); return; }
+          copyText(state.lastAiMarkdown, 'Hasil analisis AI berhasil disalin!');
+        });
+        document.getElementById('ai-history-list').addEventListener('click', function (e) {
+          const btn = e.target.closest('.btn-open-ai-rep');
+          if (!btn) return;
+          const rep = state.aiReports[Number(btn.getAttribute('data-ai-idx'))];
+          if (rep) showAiReport(rep);
+        });
+
+        // Settings Events
+        document.getElementById('gemini-settings-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const key = document.getElementById('gemini-api-key').value.trim();
+          const model = document.getElementById('gemini-model').value;
+          callBackend('saveGeminiSettings', [key, model, 'admin'], function (res) {
+            if (res && res.success) {
+              state.geminiConfig = { hasApiKey: !!res.hasApiKey, model: res.model };
+              document.getElementById('gemini-api-key').value = '';
+              renderGeminiSettings();
+              showToast('Konfigurasi API AI tersimpan aman.');
+            } else {
+              showToast((res && res.message) || 'Gagal menyimpan pengaturan.');
+            }
+          });
+        });
+
+        document.getElementById('add-user-form').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const userObj = {
+            nama_lengkap: document.getElementById('new-fullname').value.trim(),
+            username: document.getElementById('new-username').value.trim(),
+            password: document.getElementById('new-password').value.trim(),
+            role: 'admin',
+            jenjang_ampu: document.getElementById('new-jenjang').value
+          };
+          callBackend('createUser', [userObj, 'admin'], function (res) {
+            if (res && res.success) {
+              document.getElementById('add-user-form').reset();
+              syncAdminData();
+              showToast('Akun Admin baru berhasil ditambahkan!');
+            } else {
+              showToast((res && res.message) || 'Gagal menambah akun.');
+            }
+          });
+        });
+
+        document.getElementById('users-table-body').addEventListener('click', function (e) {
+          const btn = e.target.closest('.btn-toggle-user');
+          if (!btn) return;
+          const uid = btn.getAttribute('data-toggle-uid');
+          callBackend('toggleUserStatus', [uid, 'admin'], function (res) {
+            if (res && res.success) {
+              syncAdminData();
+              showToast('Status pengguna diperbarui.');
+            }
+          });
+        });
+
+        // Modals
+        document.getElementById('btn-close-detail').addEventListener('click', closeDetailModal);
+        document.getElementById('btn-close-detail-footer').addEventListener('click', closeDetailModal);
+        document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('btn-confirm-ok').addEventListener('click', function () {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (cb) cb();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
